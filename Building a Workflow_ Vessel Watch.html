@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building a Workflow: Vessel Watch</title>
+<style>
+:root{--bg:#FFFFFF;--text:#0F172A;--muted:#475569;--box:#ffffff;--boxs:#475569;--line:#334155;
+--pu-f:#EEF0FF;--pu-s:#4F46E5;--pu-t:#2E2A7A;--pu-st:#4338CA;
+--te-f:#E8F2FD;--te-s:#1D6FD1;--te-t:#0D3F7A;--te-st:#1A5FB4;
+--co-f:#E3F6F3;--co-s:#0E8C7E;--co-t:#075048;--co-st:#0A6F64;
+--gr-f:#EEF2F7;--gr-s:#334E68;--gr-t:#1B2B3D;--gr-st:#334E68;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+p.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:inherit}
+.t{font-size:14px;fill:var(--text)}.ts{font-size:12px;fill:var(--muted)}.th{font-size:15px;font-weight:700;fill:var(--text)}
+.box{fill:var(--box);stroke:var(--boxs)}
+.pu rect{fill:var(--pu-f);stroke:var(--pu-s)}.pu .th{fill:var(--pu-t)}.pu .ts{fill:var(--pu-st)}
+.te rect{fill:var(--te-f);stroke:var(--te-s)}.te .th{fill:var(--te-t)}.te .ts{fill:var(--te-st)}
+.co rect{fill:var(--co-f);stroke:var(--co-s)}.co .th{fill:var(--co-t)}.co .ts{fill:var(--co-st)}
+.gr rect{fill:var(--gr-f);stroke:var(--gr-s)}.gr .th{fill:var(--gr-t)}.gr .ts{fill:var(--gr-st)}
+.arr{stroke:var(--line);stroke-width:3;fill:none}
+.in-pu{fill:#FFFFFF;stroke:var(--pu-s)}.in-te{fill:#FFFFFF;stroke:var(--te-s)}.in-co{fill:#FFFFFF;stroke:var(--co-s)}.in-gr{fill:#FFFFFF;stroke:var(--gr-s)}
+.dash{fill:none;stroke:var(--boxs);stroke-dasharray:8 6}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.panel{flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+.dia{flex:999 1 520px;min-width:0}
+.panel h2{font-size:20px;margin:0;font-weight:700}
+.panel p{margin:0;line-height:1.55;color:var(--muted)}
+.stepno{font-size:13px;font-weight:600;color:#C2410C}
+.dots{display:flex;gap:6px}.dots span{width:10px;height:10px;border-radius:50%;background:#CBD5E1}.dots span.on{background:#EA580C}
+.recipe,.result{border:2px solid #CBD5E1;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.result{border-color:#EA580C;background:#FFF4EA}
+.rh{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.row{display:flex;gap:10px}.row span{width:72px;flex:none;color:var(--muted)}.row b{font-weight:600}
+.muted{color:var(--muted);font-size:13px}
+.nav{display:flex;gap:8px}.nav button{min-height:44px;padding:0 18px;border-radius:8px;border:2px solid #334155;background:#fff;font:inherit;font-weight:600;cursor:pointer}
+.nav button.primary{background:#EA580C;border-color:#EA580C;color:#fff}.nav button:disabled{opacity:.4;cursor:default}
+.hide{display:none}
+.chip{fill:var(--gr-f);stroke:var(--gr-s)}
+.chip.picked,.box.picked{fill:#FFE3CC;stroke:#EA580C}
+.chip.now,.box.now{fill:#FDBA74;stroke:#C2410C;stroke-width:3}
+.pick{fill:#FDBA74;stroke:#C2410C}
+@media (prefers-reduced-motion:no-preference){.now{animation:pulse 1.2s ease-in-out 2}@keyframes pulse{50%{opacity:.55}}}
+</style>
+</head>
+<body>
+<main>
+<h1>Building a workflow: vessel watch</h1>
+<div class="wrap">
+<section class="panel" aria-live="polite">
+<div class="dots" id="dots"></div>
+<div class="stepno" id="stepno"></div>
+<h2 id="stitle"></h2>
+<p id="stext"></p>
+<div class="recipe">
+<div class="rh">Workflow being built</div>
+<div class="row"><span>Goal</span><b id="r-goal">Not set</b></div>
+<div class="row"><span>Data</span><b id="r-data">None yet</b></div>
+<div class="row"><span>Services</span><b id="r-svc">None yet</b></div>
+<div class="row"><span>Views</span><b id="r-view">None yet</b></div>
+<div class="row"><span>Settings</span><b id="r-set">Not set</b></div>
+<div class="row"><span>Status</span><b id="r-status">Draft</b></div>
+</div>
+<div class="result hide" id="result"><div class="rh">Next morning</div><div><b>New port call:</b> MV Haixing Dawn arrived at a port it has not used before.</div><div class="muted">Shown on the map, with the entity card one click away.</div></div>
+<div class="nav"><button id="back" type="button">Back</button><button id="next" type="button" class="primary">Next</button></div>
+</section>
+<div class="dia">
+<svg viewBox="0 0 800 1124" role="img"><title>Analyst platform plan</title><desc>Analysts use two daily UIs, run and work with results, and an occasional build UI. The UIs sit on workflows, starting with query, triage, translate, report and research, with more to come. A separate layer, how each workflow runs, sets style from fixed to hybrid to agentic and mode from automatic to in the loop to human driven. Everything sits on shared parts: ten services, ten data sources and ten presentation components.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g transform="translate(60,0)">
+<rect class="box" x="240" y="30" width="200" height="44" rx="8" stroke-width="2"/><text class="th" x="340" y="52" text-anchor="middle" dominant-baseline="central">Analysts</text>
+<line x1="340" y1="74" x2="340" y2="96" class="arr" marker-end="url(#arrow)"/>
+<g class="pu"><rect x="40" y="100" width="600" height="180" rx="20" stroke-width="2"/><text class="th" x="340" y="122" text-anchor="middle" dominant-baseline="central">Analyst screens (UIs)</text></g>
+<text class="ts" x="60" y="146" dominant-baseline="central">Every day</text>
+<rect id="ui-run" class="box in-pu" x="60" y="158" width="275" height="56" rx="8" stroke-width="2"/><text class="th" x="197" y="176" text-anchor="middle" dominant-baseline="central">Run</text><text class="ts" x="197" y="196" text-anchor="middle" dominant-baseline="central">Start or step through</text>
+<rect id="ui-work" class="box in-pu" x="345" y="158" width="275" height="56" rx="8" stroke-width="2"/><text class="th" x="482" y="176" text-anchor="middle" dominant-baseline="central">Work with results</text><text class="ts" x="482" y="196" text-anchor="middle" dominant-baseline="central">View, edit, approve, explore</text>
+<text class="ts" x="60" y="244" dominant-baseline="central">As needed</text>
+<rect id="ui-build" class="box in-pu" x="160" y="222" width="300" height="44" rx="8" stroke-width="2"/><text class="th" x="310" y="244" text-anchor="middle" dominant-baseline="central">Build <tspan class="ts">snap parts into a workflow</tspan></text>
+<g transform="translate(0,60)">
+<line x1="340" y1="220" x2="340" y2="246" class="arr" marker-end="url(#arrow)"/>
+<g class="te"><rect x="40" y="250" width="600" height="120" rx="20" stroke-width="2"/><text class="th" x="340" y="272" text-anchor="middle" dominant-baseline="central">Workflows</text><text class="ts" x="340" y="290" text-anchor="middle" dominant-baseline="central">Starting with five, saved as blueprints</text></g>
+<rect class="box in-te" x="60" y="306" width="85" height="44" rx="8" stroke-width="2"/><text class="t" x="102" y="328" text-anchor="middle" dominant-baseline="central">Query</text>
+<rect class="box in-te" x="155" y="306" width="85" height="44" rx="8" stroke-width="2"/><text class="t" x="197" y="328" text-anchor="middle" dominant-baseline="central">Triage</text>
+<rect class="box in-te" x="250" y="306" width="85" height="44" rx="8" stroke-width="2"/><text class="t" x="292" y="328" text-anchor="middle" dominant-baseline="central">Translate</text>
+<rect class="box in-te" x="345" y="306" width="85" height="44" rx="8" stroke-width="2"/><text class="t" x="387" y="328" text-anchor="middle" dominant-baseline="central">Report</text>
+<rect class="box in-te" x="440" y="306" width="85" height="44" rx="8" stroke-width="2"/><text class="t" x="482" y="328" text-anchor="middle" dominant-baseline="central">Research</text>
+<rect class="dash" style="stroke:var(--te-s)" x="535" y="306" width="85" height="44" rx="8" stroke-width="2"/><text class="ts" x="577" y="328" text-anchor="middle" dominant-baseline="central">More to come</text>
+<g id="wf-new" class="hide"><rect class="pick" x="535" y="306" width="85" height="44" rx="8" stroke-width="3"/><text class="t" x="577" y="321" text-anchor="middle" dominant-baseline="central" style="font-weight:700">Vessel</text><text class="t" x="577" y="337" text-anchor="middle" dominant-baseline="central" style="font-weight:700">watch</text></g>
+<line x1="340" y1="370" x2="340" y2="382" class="arr" marker-end="url(#arrow)"/>
+<g class="co"><rect x="40" y="386" width="600" height="154" rx="20" stroke-width="2"/><text class="th" x="340" y="408" text-anchor="middle" dominant-baseline="central">How each workflow runs</text><text class="ts" x="340" y="426" text-anchor="middle" dominant-baseline="central">Two settings on every blueprint</text><text class="th" x="70" y="458" dominant-baseline="central">Autonomy <tspan class="ts">(AI role)</tspan></text><text class="ts" x="70" y="476" dominant-baseline="central">How the steps are picked</text><text class="th" x="70" y="502" dominant-baseline="central">Oversight <tspan class="ts">(analyst role)</tspan></text><text class="ts" x="70" y="520" dominant-baseline="central">Who's driving the process</text><text class="ts" x="290" y="478" text-anchor="middle" dominant-baseline="central">Scripted</text><text class="ts" x="440" y="478" text-anchor="middle" dominant-baseline="central">Hybrid</text><text class="ts" x="590" y="478" text-anchor="middle" dominant-baseline="central">Agentic</text><text class="ts" x="290" y="522" text-anchor="middle" dominant-baseline="central">Automatic</text><text class="ts" x="440" y="522" text-anchor="middle" dominant-baseline="central">Human in the loop</text><text class="ts" x="590" y="522" text-anchor="middle" dominant-baseline="central">Human driven</text></g>
+<line x1="270" y1="458" x2="610" y2="458" class="arr"/>
+<circle class="box in-co" cx="290" cy="458" r="7" stroke-width="2"/><circle class="box in-co" cx="440" cy="458" r="7" stroke-width="2"/><circle class="box in-co" cx="590" cy="458" r="7" stroke-width="2"/>
+<line x1="270" y1="502" x2="610" y2="502" class="arr"/>
+<circle class="box in-co" cx="290" cy="502" r="7" stroke-width="2"/><circle class="box in-co" cx="440" cy="502" r="7" stroke-width="2"/><circle class="box in-co" cx="590" cy="502" r="7" stroke-width="2"/>
+<g id="knobs" class="hide"><circle class="pick" cx="290" cy="458" r="12" stroke-width="3"/><circle class="pick" cx="290" cy="502" r="12" stroke-width="3"/></g>
+<line x1="340" y1="540" x2="340" y2="566" class="arr" marker-end="url(#arrow)"/>
+<g class="gr"><rect x="-20" y="570" width="720" height="460" rx="20" stroke-width="2"/><text class="th" x="340" y="592" text-anchor="middle" dominant-baseline="central">Shared parts</text><text class="ts" x="340" y="610" text-anchor="middle" dominant-baseline="central">Built once, owned by partner teams</text></g>
+<rect class="box in-gr" x="0" y="626" width="216" height="388" rx="12" stroke-width="2"/><text class="th" x="108" y="648" text-anchor="middle" dominant-baseline="central">Services</text>
+<rect class="box in-gr" x="232" y="626" width="216" height="388" rx="12" stroke-width="2"/><text class="th" x="340" y="648" text-anchor="middle" dominant-baseline="central">Data sources</text>
+<rect class="box in-gr" x="464" y="626" width="216" height="388" rx="12" stroke-width="2"/><text class="th" x="572" y="648" text-anchor="middle" dominant-baseline="central">Presentation components</text>
+<g class="gr">
+<rect id="c-llm" class="chip" x="8" y="664" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="678" text-anchor="middle" dominant-baseline="central">>LLM</text>
+<rect id="c-machine-translation" class="chip" x="8" y="698" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="712" text-anchor="middle" dominant-baseline="central">>Machine translation</text>
+<rect id="c-embeddings" class="chip" x="8" y="732" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="746" text-anchor="middle" dominant-baseline="central">>Embeddings</text>
+<rect id="c-vector-search" class="chip" x="8" y="766" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="780" text-anchor="middle" dominant-baseline="central">>Vector search</text>
+<rect id="c-query-and-search-federation" class="chip" x="8" y="800" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="814" text-anchor="middle" dominant-baseline="central">>Query and search federation</text>
+<rect id="c-entity-extraction-and-matching" class="chip" x="8" y="834" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="848" text-anchor="middle" dominant-baseline="central">>Entity extraction and matching</text>
+<rect id="c-summarization" class="chip" x="8" y="868" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="882" text-anchor="middle" dominant-baseline="central">>Summarization</text>
+<rect id="c-speech-to-text-stt" class="chip" x="8" y="902" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="916" text-anchor="middle" dominant-baseline="central">>Speech to text (STT)</text>
+<rect id="c-ocr" class="chip" x="8" y="936" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="950" text-anchor="middle" dominant-baseline="central">>OCR</text>
+<rect id="c-classification-and-scoring" class="chip" x="8" y="970" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="984" text-anchor="middle" dominant-baseline="central">>Classification and scoring</text>
+<rect id="c-past-translations" class="chip" x="240" y="664" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="678" text-anchor="middle" dominant-baseline="central">>Past translations</text>
+<rect id="c-translation-memory" class="chip" x="240" y="698" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="712" text-anchor="middle" dominant-baseline="central">>Translation memory</text>
+<rect id="c-termbases-and-glossaries" class="chip" x="240" y="732" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="746" text-anchor="middle" dominant-baseline="central">>Termbases and glossaries</text>
+<rect id="c-entity-database" class="chip" x="240" y="766" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="780" text-anchor="middle" dominant-baseline="central">>Entity database</text>
+<rect id="c-past-reports" class="chip" x="240" y="800" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="814" text-anchor="middle" dominant-baseline="central">>Past reports</text>
+<rect id="c-scan-notes" class="chip" x="240" y="834" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="848" text-anchor="middle" dominant-baseline="central">>Scan notes</text>
+<rect id="c-open-source" class="chip" x="240" y="868" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="882" text-anchor="middle" dominant-baseline="central">>Open source</text>
+<rect id="c-data-warehouse" class="chip" x="240" y="902" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="916" text-anchor="middle" dominant-baseline="central">>Data warehouse</text>
+<rect id="c-style-sheets-and-templates" class="chip" x="240" y="936" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="950" text-anchor="middle" dominant-baseline="central">>Style sheets and templates</text>
+<rect id="c-current-work-items" class="chip" x="240" y="970" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="984" text-anchor="middle" dominant-baseline="central">>Current work items</text>
+<rect id="c-text-editor" class="chip" x="472" y="664" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="678" text-anchor="middle" dominant-baseline="central">>Text editor</text>
+<rect id="c-ranked-list-viewer" class="chip" x="472" y="698" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="712" text-anchor="middle" dominant-baseline="central">>Ranked list viewer</text>
+<rect id="c-entity-card" class="chip" x="472" y="732" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="746" text-anchor="middle" dominant-baseline="central">>Entity card</text>
+<rect id="c-side-by-side-viewer" class="chip" x="472" y="766" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="780" text-anchor="middle" dominant-baseline="central">>Side-by-side viewer</text>
+<rect id="c-report-viewer" class="chip" x="472" y="800" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="814" text-anchor="middle" dominant-baseline="central">>Report viewer</text>
+<rect id="c-term-card" class="chip" x="472" y="834" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="848" text-anchor="middle" dominant-baseline="central">>Term card</text>
+<rect id="c-timeline" class="chip" x="472" y="868" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="882" text-anchor="middle" dominant-baseline="central">>Timeline</text>
+<rect id="c-graph" class="chip" x="472" y="902" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="916" text-anchor="middle" dominant-baseline="central">>Graph</text>
+<rect id="c-map" class="chip" x="472" y="936" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="950" text-anchor="middle" dominant-baseline="central">>Map</text>
+<rect id="c-table-and-grid" class="chip" x="472" y="970" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="984" text-anchor="middle" dominant-baseline="central">>Table and grid</text>
+</g>
+</g>
+</g>
+</svg>
+</div>
+</div>
+</main>
+<script>
+var steps=[
+{t:'Start with a goal',x:'In the Build screen, the analyst types what they want: "Alert me when any Haixing vessel calls at a new port."',now:['ui-build'],r:{goal:'Alert on new port calls by Haixing vessels'}},
+{t:'Pick the data',x:'They choose where to look. Each source is a shared part, already connected and approved.',now:['c-entity-database','c-open-source','c-data-warehouse'],r:{data:'Entity database, open source, data warehouse'}},
+{t:'Pick the services',x:'Entity matching finds every vessel and alias. Search federation pulls port calls. Summarization writes a short daily note.',now:['c-entity-extraction-and-matching','c-query-and-search-federation','c-summarization'],r:{svc:'Entity matching, search federation, summarization'}},
+{t:'Pick how to see it',x:'A map of port calls, a table of vessels, and the entity card for drilling in. All built once, shared by every workflow.',now:['c-map','c-table-and-grid','c-entity-card'],r:{view:'Map, table, entity card'}},
+{t:'Set the two sliders',x:'Scripted, because the steps are known. Automatic, because nobody needs to watch it run. It will flag anything new.',knobs:true,r:{set:'Scripted, automatic, nightly'}},
+{t:'Save it as a workflow',x:'The picks become a new saved workflow, a blueprint, sitting next to query, triage, translate, report and research. No new tool was built.',wf:true,r:{status:'Saved as a blueprint'}},
+{t:'Run it',x:'It runs every night with no one watching.',now:['ui-run'],r:{status:'Running nightly'}},
+{t:'Work with the results',x:'Next morning the analyst opens Work with results and sees the new port call, ready to check, share or add to a report.',now:['ui-work'],result:true,r:{status:'1 new alert'}}
+];
+var keys={goal:'r-goal',data:'r-data',svc:'r-svc',view:'r-view',set:'r-set',status:'r-status'};
+var defaults={goal:'Not set',data:'None yet',svc:'None yet',view:'None yet',set:'Not set',status:'Draft'};
+var i=0;
+function show(){
+ document.querySelectorAll('.picked,.now').forEach(function(e){e.classList.remove('picked','now')});
+ var rec=Object.assign({},defaults);
+ for(var k=0;k<=i;k++){var st=steps[k];Object.assign(rec,st.r||{});
+  (st.now||[]).forEach(function(id){var e=document.getElementById(id);if(e)e.classList.add(k===i?'now':'picked')});}
+ for(var key in keys)document.getElementById(keys[key]).textContent=rec[key];
+ document.getElementById('knobs').classList.toggle('hide',!steps.slice(0,i+1).some(function(s){return s.knobs}));
+ document.getElementById('wf-new').classList.toggle('hide',!steps.slice(0,i+1).some(function(s){return s.wf}));
+ document.getElementById('result').classList.toggle('hide',!steps[i].result);
+ document.getElementById('stepno').textContent='Step '+(i+1)+' of '+steps.length;
+ document.getElementById('stitle').textContent=steps[i].t;
+ document.getElementById('stext').textContent=steps[i].x;
+ document.getElementById('dots').innerHTML=steps.map(function(_,k){return '<span class="'+(k<=i?'on':'')+'"></span>'}).join('');
+ document.getElementById('back').disabled=i===0;
+ document.getElementById('next').textContent=i===steps.length-1?'Start over':'Next';
+}
+document.getElementById('next').onclick=function(){i=i===steps.length-1?0:i+1;show()};
+document.getElementById('back').onclick=function(){if(i>0){i--;show()}};
+show();
+</script>
+</body>
+</html>

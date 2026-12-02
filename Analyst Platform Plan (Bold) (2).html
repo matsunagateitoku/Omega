@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyst Platform Plan (Bold)</title>
+<style>
+:root{--bg:#FFFFFF;--text:#0F172A;--muted:#475569;--box:#ffffff;--boxs:#475569;--line:#334155;
+--pu-f:#EEF0FF;--pu-s:#4F46E5;--pu-t:#2E2A7A;--pu-st:#4338CA;
+--te-f:#E8F2FD;--te-s:#1D6FD1;--te-t:#0D3F7A;--te-st:#1A5FB4;
+--co-f:#E3F6F3;--co-s:#0E8C7E;--co-t:#075048;--co-st:#0A6F64;
+--gr-f:#EEF2F7;--gr-s:#334E68;--gr-t:#1B2B3D;--gr-st:#334E68;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+p.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:inherit}
+.t{font-size:14px;fill:var(--text)}.ts{font-size:12px;fill:var(--muted)}.th{font-size:15px;font-weight:700;fill:var(--text)}
+.box{fill:var(--box);stroke:var(--boxs)}
+.pu rect{fill:var(--pu-f);stroke:var(--pu-s)}.pu .th{fill:var(--pu-t)}.pu .ts{fill:var(--pu-st)}
+.te rect{fill:var(--te-f);stroke:var(--te-s)}.te .th{fill:var(--te-t)}.te .ts{fill:var(--te-st)}
+.co rect{fill:var(--co-f);stroke:var(--co-s)}.co .th{fill:var(--co-t)}.co .ts{fill:var(--co-st)}
+.gr rect{fill:var(--gr-f);stroke:var(--gr-s)}.gr .th{fill:var(--gr-t)}.gr .ts{fill:var(--gr-st)}
+.arr{stroke:var(--line);stroke-width:3;fill:none}
+.in-pu{fill:#FFFFFF;stroke:var(--pu-s)}.in-te{fill:#FFFFFF;stroke:var(--te-s)}.in-co{fill:#FFFFFF;stroke:var(--co-s)}.in-gr{fill:#FFFFFF;stroke:var(--gr-s)}
+.dash{fill:none;stroke:var(--boxs);stroke-dasharray:8 6}
+</style>
+</head>
+<body>
+<main>
+<h1>Analyst Platform Plan</h1>
+<svg viewBox="0 0 800 1124" role="img"><title>Analyst platform plan</title><desc>Analysts use two daily UIs, run and work with results, and an occasional build UI. The UIs sit on workflows, starting with query, triage, translate, report and research, with more to come. A separate layer, how each workflow runs, sets style from fixed to hybrid to agentic and mode from automatic to in the loop to human driven. Everything sits on shared parts: ten services, ten data sources and ten presentation components.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g transform="translate(60,0)">
+<rect class="box" x="240" y="30" width="200" height="44" rx="8" stroke-width="2"/><text class="th" x="340" y="52" text-anchor="middle" dominant-baseline="central">Analysts</text>
+<line x1="340" y1="74" x2="340" y2="96" class="arr" marker-end="url(#arrow)"/>
+<g class="pu"><rect x="40" y="100" width="600" height="180" rx="20" stroke-width="2"/><text class="th" x="340" y="122" text-anchor="middle" dominant-baseline="central">Analyst screens (UIs)</text></g>
+<text class="ts" x="60" y="146" dominant-baseline="central">Every day</text>
+<rect class="box in-pu" x="60" y="158" width="275" height="56" rx="8" stroke-width="2"/><text class="th" x="197" y="176" text-anchor="middle" dominant-baseline="central">Run</text><text class="ts" x="197" y="196" text-anchor="middle" dominant-baseline="central">Start or step through</text>
+<rect class="box in-pu" x="345" y="158" width="275" height="56" rx="8" stroke-width="2"/><text class="th" x="482" y="176" text-anchor="middle" dominant-baseline="central">Work with results</text><text class="ts" x="482" y="196" text-anchor="middle" dominant-baseline="central">View, edit, approve, explore</text>
+<text class="ts" x="60" y="244" dominant-baseline="central">As needed</text>
+<rect class="box in-pu" x="160" y="222" width="300" height="44" rx="8" stroke-width="2"/><text class="th" x="310" y="244" text-anchor="middle" dominant-baseline="central">Build <tspan class="ts">snap parts into a workflow</tspan></text>
+<g transform="translate(0,60)">
+<line x1="340" y1="220" x2="340" y2="246" class="arr" marker-end="url(#arrow)"/>
+<g class="te"><rect x="40" y="250" width="600" height="120" rx="20" stroke-width="2"/><text class="th" x="340" y="272" text-anchor="middle" dominant-baseline="central">Workflows</text><text class="ts" x="340" y="290" text-anchor="middle" dominant-baseline="central">Starting with five, saved as blueprints</text></g>
+<rect class="box in-te" x="60" y="306" width="85" height="44" rx="8" stroke-width="2"/><text class="t" x="102" y="328" text-anchor="middle" dominant-baseline="central">Query</text>
+<rect class="box in-te" x="155" y="306" width="85" height="44" rx="8" stroke-width="2"/><text class="t" x="197" y="328" text-anchor="middle" dominant-baseline="central">Triage</text>
+<rect class="box in-te" x="250" y="306" width="85" height="44" rx="8" stroke-width="2"/><text class="t" x="292" y="328" text-anchor="middle" dominant-baseline="central">Translate</text>
+<rect class="box in-te" x="345" y="306" width="85" height="44" rx="8" stroke-width="2"/><text class="t" x="387" y="328" text-anchor="middle" dominant-baseline="central">Report</text>
+<rect class="box in-te" x="440" y="306" width="85" height="44" rx="8" stroke-width="2"/><text class="t" x="482" y="328" text-anchor="middle" dominant-baseline="central">Research</text>
+<rect class="dash" style="stroke:var(--te-s)" x="535" y="306" width="85" height="44" rx="8" stroke-width="2"/><text class="ts" x="577" y="328" text-anchor="middle" dominant-baseline="central">More to come</text>
+<line x1="340" y1="370" x2="340" y2="382" class="arr" marker-end="url(#arrow)"/>
+<g class="co"><rect x="40" y="386" width="600" height="154" rx="20" stroke-width="2"/><text class="th" x="340" y="408" text-anchor="middle" dominant-baseline="central">How each workflow runs</text><text class="ts" x="340" y="426" text-anchor="middle" dominant-baseline="central">Two settings on every blueprint</text><text class="th" x="70" y="458" dominant-baseline="central">Autonomy <tspan class="ts">(AI role)</tspan></text><text class="ts" x="70" y="476" dominant-baseline="central">How the steps are picked</text><text class="th" x="70" y="502" dominant-baseline="central">Oversight <tspan class="ts">(analyst role)</tspan></text><text class="ts" x="70" y="520" dominant-baseline="central">Who's driving the process</text><text class="ts" x="290" y="478" text-anchor="middle" dominant-baseline="central">Scripted</text><text class="ts" x="440" y="478" text-anchor="middle" dominant-baseline="central">Hybrid</text><text class="ts" x="590" y="478" text-anchor="middle" dominant-baseline="central">Agentic</text><text class="ts" x="290" y="522" text-anchor="middle" dominant-baseline="central">Automatic</text><text class="ts" x="440" y="522" text-anchor="middle" dominant-baseline="central">Human in the loop</text><text class="ts" x="590" y="522" text-anchor="middle" dominant-baseline="central">Human driven</text></g>
+<line x1="270" y1="458" x2="610" y2="458" class="arr"/>
+<circle class="box in-co" cx="290" cy="458" r="7" stroke-width="2"/><circle class="box in-co" cx="440" cy="458" r="7" stroke-width="2"/><circle class="box in-co" cx="590" cy="458" r="7" stroke-width="2"/>
+<line x1="270" y1="502" x2="610" y2="502" class="arr"/>
+<circle class="box in-co" cx="290" cy="502" r="7" stroke-width="2"/><circle class="box in-co" cx="440" cy="502" r="7" stroke-width="2"/><circle class="box in-co" cx="590" cy="502" r="7" stroke-width="2"/>
+<line x1="340" y1="540" x2="340" y2="566" class="arr" marker-end="url(#arrow)"/>
+<g class="gr"><rect x="-20" y="570" width="720" height="460" rx="20" stroke-width="2"/><text class="th" x="340" y="592" text-anchor="middle" dominant-baseline="central">Shared parts</text><text class="ts" x="340" y="610" text-anchor="middle" dominant-baseline="central">Built once, owned by partner teams</text></g>
+<rect class="box in-gr" x="0" y="626" width="216" height="388" rx="12" stroke-width="2"/><text class="th" x="108" y="648" text-anchor="middle" dominant-baseline="central">Services</text>
+<rect class="box in-gr" x="232" y="626" width="216" height="388" rx="12" stroke-width="2"/><text class="th" x="340" y="648" text-anchor="middle" dominant-baseline="central">Data sources</text>
+<rect class="box in-gr" x="464" y="626" width="216" height="388" rx="12" stroke-width="2"/><text class="th" x="572" y="648" text-anchor="middle" dominant-baseline="central">Presentation components</text>
+<g class="gr">
+<rect x="8" y="664" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="678" text-anchor="middle" dominant-baseline="central">LLM</text>
+<rect x="8" y="698" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="712" text-anchor="middle" dominant-baseline="central">Machine translation</text>
+<rect x="8" y="732" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="746" text-anchor="middle" dominant-baseline="central">Embeddings</text>
+<rect x="8" y="766" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="780" text-anchor="middle" dominant-baseline="central">Vector search</text>
+<rect x="8" y="800" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="814" text-anchor="middle" dominant-baseline="central">Query and search federation</text>
+<rect x="8" y="834" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="848" text-anchor="middle" dominant-baseline="central">Entity extraction and matching</text>
+<rect x="8" y="868" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="882" text-anchor="middle" dominant-baseline="central">Summarization</text>
+<rect x="8" y="902" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="916" text-anchor="middle" dominant-baseline="central">Speech to text (STT)</text>
+<rect x="8" y="936" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="950" text-anchor="middle" dominant-baseline="central">OCR</text>
+<rect x="8" y="970" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="108" y="984" text-anchor="middle" dominant-baseline="central">Classification and scoring</text>
+<rect x="240" y="664" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="678" text-anchor="middle" dominant-baseline="central">Past translations</text>
+<rect x="240" y="698" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="712" text-anchor="middle" dominant-baseline="central">Translation memory</text>
+<rect x="240" y="732" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="746" text-anchor="middle" dominant-baseline="central">Termbases and glossaries</text>
+<rect x="240" y="766" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="780" text-anchor="middle" dominant-baseline="central">Entity database</text>
+<rect x="240" y="800" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="814" text-anchor="middle" dominant-baseline="central">Past reports</text>
+<rect x="240" y="834" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="848" text-anchor="middle" dominant-baseline="central">Scan notes</text>
+<rect x="240" y="868" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="882" text-anchor="middle" dominant-baseline="central">Open source</text>
+<rect x="240" y="902" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="916" text-anchor="middle" dominant-baseline="central">Data warehouse</text>
+<rect x="240" y="936" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="950" text-anchor="middle" dominant-baseline="central">Style sheets and templates</text>
+<rect x="240" y="970" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="340" y="984" text-anchor="middle" dominant-baseline="central">Current work items</text>
+<rect x="472" y="664" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="678" text-anchor="middle" dominant-baseline="central">Text editor</text>
+<rect x="472" y="698" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="712" text-anchor="middle" dominant-baseline="central">Ranked list viewer</text>
+<rect x="472" y="732" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="746" text-anchor="middle" dominant-baseline="central">Entity card</text>
+<rect x="472" y="766" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="780" text-anchor="middle" dominant-baseline="central">Side-by-side viewer</text>
+<rect x="472" y="800" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="814" text-anchor="middle" dominant-baseline="central">Report viewer</text>
+<rect x="472" y="834" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="848" text-anchor="middle" dominant-baseline="central">Term card</text>
+<rect x="472" y="868" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="882" text-anchor="middle" dominant-baseline="central">Timeline</text>
+<rect x="472" y="902" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="916" text-anchor="middle" dominant-baseline="central">Graph</text>
+<rect x="472" y="936" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="950" text-anchor="middle" dominant-baseline="central">Map</text>
+<rect x="472" y="970" width="200" height="28" rx="4" stroke-width="2"/><text class="ts" x="572" y="984" text-anchor="middle" dominant-baseline="central">Table and grid</text>
+</g>
+</g>
+</g>
+</svg>
+</main>
+</body>
+</html>
